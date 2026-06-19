@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英語並び替え問題アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .drag-item { cursor: grab; padding: 8px 12px; margin: 4px; border: 1px solid #ccc; border-radius: 6px; background: white; display: inline-block; }
+        .drop-zone { min-height: 60px; border: 2px dashed #3b82f6; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border-radius: 8px; }
+    </style>
+</head>
+<body class="bg-slate-50 p-4 md:p-8">
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded-2xl shadow-lg">
+        <h1 class="text-2xl font-bold mb-6 text-slate-800">並び替え問題に挑戦！</h1>
+        <div id="game-container"></div>
+        <div id="message" class="mt-4 font-bold text-lg"></div>
+        <div class="flex gap-4 mt-6">
+            <button onclick="checkAnswer()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">回答を確認</button>
+            <button onclick="nextQuestion()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">次の問題</button>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            "When young, Otsuka Masaki loved to make paper planes.",
+            "At college, he studied aerospace engineering.",
+            "After graduation, he joined an electronics company in Osaka.",
+            "There, he used the specialized knowledge that he acquired at college to design a new air conditioner fan.",
+            "His design dramatically increased the flow of air.",
+            "After this success, however, he could not think of another idea to develop an even better fan.",
+            "He felt depressed for some time.",
+            "Therefore, just for a change, he decided to attend a meeting of animal researchers.",
+            "He found a completely new world there.",
+            "At the meeting, he learned many astonishing facts about animals.",
+            "For example, a dolphin has only small muscles, but it can swim at 50 km/h.",
+            "Also, an albatross flies more efficiently than any man-made airplane."
+        ];
+
+        let currentIndex = 0;
+
+        function renderQuestion() {
+            const sentence = sentences[currentIndex];
+            const words = sentence.replace(/[.,]/g, '').split(' ');
+            const shuffled = [...words].sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('game-container');
+            container.innerHTML = `
+                <p class="mb-2">以下の単語をドラッグして並び替えてください：</p>
+                <div id="word-bank" class="p-4 bg-slate-100 rounded-xl mb-4" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    ${shuffled.map((word, i) => `<span id="w-${i}" draggable="true" ondragstart="drag(event)" class="drag-item">${word}</span>`).join('')}
+                </div>
+                <div id="drop-zone" class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            `;
+            document.getElementById('message').innerText = "";
+        }
+
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            ev.target.appendChild(document.getElementById(data));
+        }
+
+        function checkAnswer() {
+            const dropZone = document.getElementById('drop-zone');
+            const userWords = Array.from(dropZone.children).map(child => child.innerText);
+            const correctWords = sentences[currentIndex].replace(/[.,]/g, '').split(' ');
+            
+            if (JSON.stringify(userWords) === JSON.stringify(correctWords)) {
+                document.getElementById('message').innerText = "正解です！素晴らしい！";
+                document.getElementById('message').className = "mt-4 font-bold text-lg text-green-600";
+            } else {
+                document.getElementById('message').innerText = "惜しい！もう一度試してみてね。";
+                document.getElementById('message').className = "mt-4 font-bold text-lg text-red-600";
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex = (currentIndex + 1) % sentences.length;
+            renderQuestion();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
